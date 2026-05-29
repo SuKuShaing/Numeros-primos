@@ -27,53 +27,93 @@ function comprobarSiEsPrimo() {
         if (!confirmar) {
             return;
         }
+        resultado.innerHTML = `
+            <div class="loading">
+                <div class="loading-spinner"></div>
+                <span>Calculando...</span>
+            </div>
+        `;
+        resultado.className = 'result';
+
+        setTimeout(() => {
+            calcularYMostrarResultado(num);
+        }, 100);
+    } else {
+        calcularYMostrarResultado(num);
     }
 
-    let divisoresPrimos = [];
-    let todosDivisores = [];
+    function calcularYMostrarResultado(num) {
+        let divisoresPrimos = [];
+        let todosDivisores = [];
 
-    for (let i = 1; i <= Math.sqrt(num); i++) {
-        if (num % i === 0) {
-            todosDivisores.push(i);
-            if (i !== num / i) {
-                todosDivisores.push(num / i);
+        for (let i = 1; i <= Math.sqrt(num); i++) {
+            if (num % i === 0) {
+                todosDivisores.push(i);
+                if (i !== num / i) {
+                    todosDivisores.push(num / i);
+                }
+            }
+        }
+        todosDivisores.sort((a, b) => a - b);
+
+        for (let i = 0; i < lista_definida.length && lista_definida[i] * lista_definida[i] <= num; i++) {
+            if (num % lista_definida[i] === 0) {
+                divisoresPrimos.push(lista_definida[i]);
+            }
+        }
+
+        if (divisoresPrimos.length === 0) {
+            resultado.innerHTML = `<strong>${num}</strong> es <strong>primo ✓</strong>`;
+            resultado.className = 'result is-prime';
+        } else {
+            const divisoresNoPrimos = todosDivisores.filter(d => !divisoresPrimos.includes(d) && d !== 1 && d !== num);
+            resultado.innerHTML = `
+                <div><strong>${num}</strong> no es primo</div>
+                <div class="divisores-section">
+                    <span class="divisores-label">divisores primos:</span>
+                    <span class="divisores-valores primos">${divisoresPrimos.join(', ')}</span>
+                </div>
+                ${divisoresNoPrimos.length > 0 ? `
+                <div class="divisores-section">
+                    <span class="divisores-label">todos los divisores:</span>
+                    <span class="divisores-valores">${todosDivisores.join(', ')}</span>
+                </div>
+                ` : ''}
+            `;
+            resultado.className = 'result not-prime';
+        }
+
+        input.value = '';
+        input.focus();
+    }
+}
+
+function generarPrimosSieve(limite) {
+    if (limite < 2) return [];
+    
+    const esPrimo = new Uint8Array(limite + 1);
+    esPrimo.fill(1);
+    esPrimo[0] = 0;
+    esPrimo[1] = 0;
+    
+    for (let i = 2; i * i <= limite; i++) {
+        if (esPrimo[i]) {
+            for (let j = i * i; j <= limite; j += i) {
+                esPrimo[j] = 0;
             }
         }
     }
-    todosDivisores.sort((a, b) => a - b);
-
-    for (let i = 0; i < lista_definida.length && lista_definida[i] * lista_definida[i] <= num; i++) {
-        if (num % lista_definida[i] === 0) {
-            divisoresPrimos.push(lista_definida[i]);
-        }
+    
+    const primos = [];
+    for (let i = 2; i <= limite; i++) {
+        if (esPrimo[i]) primos.push(i);
     }
-
-    if (divisoresPrimos.length === 0) {
-        resultado.innerHTML = `<strong>${num}</strong> es <strong>primo ✓</strong>`;
-        resultado.className = 'result is-prime';
-    } else {
-        const divisoresNoPrimos = todosDivisores.filter(d => !divisoresPrimos.includes(d) && d !== 1 && d !== num);
-        resultado.innerHTML = `
-            <div><strong>${num}</strong> no es primo</div>
-            <div class="divisores-section">
-                <span class="divisores-label">divisores primos:</span>
-                <span class="divisores-valores primos">${divisoresPrimos.join(', ')}</span>
-            </div>
-            ${divisoresNoPrimos.length > 0 ? `
-            <div class="divisores-section">
-                <span class="divisores-label">todos los divisores:</span>
-                <span class="divisores-valores">${todosDivisores.join(', ')}</span>
-            </div>
-            ` : ''}
-        `;
-        resultado.className = 'result not-prime';
-    }
-
-    input.value = '';
-    input.focus();
+    return primos;
 }
 
 let array_de_primos = [2];
+let paginaActual = 1;
+const primosPorPagina = 500;
 
 function listaDePrimos() {
     const input = document.getElementById("max_num");
@@ -84,59 +124,97 @@ function listaDePrimos() {
         return;
     }
 
-    if (num_objetivo > 10000) {
+    if (num_objetivo > 1000000) {
+        lista.innerHTML = '<div class="result"><span class="result-info">El límite máximo es 1,000,000 para mejor rendimiento</span></div>';
+        return;
+    }
+
+    if (num_objetivo > 50000) {
         const confirmar = confirm("Tu dispositivo hará los cálculos, puede que se demore unos instantes en darte los resultados. ¿Deseas continuar?");
         if (!confirmar) {
             return;
         }
     }
 
-    array_de_primos = [2];
+    paginaActual = 1;
     lista.innerHTML = `
-        <div class="primes-header">
-            <div class="primes-count">
-                <span class="number" id="primes-number">—</span>
-                <span class="label">primos encontrados</span>
-            </div>
-            <span class="primes-target" id="primes-target"></span>
-        </div>
-        <div class="primes-list-container">
-            <div class="primes-list" id="primes-grid"></div>
+        <div class="loading">
+            <div class="loading-spinner"></div>
+            <span>Calculando primos...</span>
         </div>
     `;
 
     setTimeout(() => {
-        for (let i = 2; i <= num_objetivo; i++) {
-            if (probar_si_es_primo(i)) {
-                array_de_primos.push(i);
-            }
-            if (i >= 5) i++;
-        }
-
-        const grid = document.getElementById('primes-grid');
-        const numberSpan = document.getElementById('primes-number');
-        const targetSpan = document.getElementById('primes-target');
-        numberSpan.textContent = array_de_primos.length;
-        targetSpan.textContent = `hasta ${num_objetivo.toLocaleString()}`;
-
-        array_de_primos.forEach((primo, index) => {
-            const span = document.createElement('span');
-            span.className = 'prime-item';
-            span.textContent = primo;
-            span.style.animationDelay = `${Math.min(index * 10, 500)}ms`;
-            grid.appendChild(span);
-        });
+        array_de_primos = generarPrimosSieve(num_objetivo);
+        mostrarPrimosPagina();
     }, 50);
 
     input.value = '';
     input.focus();
 }
 
+function mostrarPrimosPagina() {
+    const totalPrimos = array_de_primos.length;
+    const totalPaginas = Math.ceil(totalPrimos / primosPorPagina);
+    const inicio = (paginaActual - 1) * primosPorPagina;
+    const fin = Math.min(inicio + primosPorPagina, totalPrimos);
+    
+    let htmlPrimos = '';
+    for (let i = inicio; i < fin; i++) {
+        htmlPrimos += `<span class="prime-item">${array_de_primos[i]}</span>`;
+    }
+
+    const num_objetivo = parseInt(document.getElementById("max_num").value) || array_de_primos[array_de_primos.length - 1];
+
+    lista.innerHTML = `
+        <div class="primes-header">
+            <div class="primes-count">
+                <span class="number">${totalPrimos.toLocaleString()}</span>
+                <span class="label">primos encontrados</span>
+            </div>
+            <span class="primes-target">hasta ${num_objetivo.toLocaleString()}</span>
+        </div>
+        <div class="primes-list-container">
+            <div class="primes-list">${htmlPrimos}</div>
+        </div>
+        ${totalPaginas > 1 ? `
+        <div class="pagination">
+            <button onclick="paginaAnterior()" ${paginaActual === 1 ? 'disabled' : ''}>
+                ← Anterior
+            </button>
+            <span class="page-info">Página ${paginaActual} de ${totalPaginas}</span>
+            <button onclick="paginaSiguiente()" ${paginaActual === totalPaginas ? 'disabled' : ''}>
+                Siguiente →
+            </button>
+        </div>
+        ` : ''}
+    `;
+}
+
+function paginaAnterior() {
+    if (paginaActual > 1) {
+        paginaActual--;
+        mostrarPrimosPagina();
+        window.scrollTo({ top: lista.offsetTop - 100, behavior: 'smooth' });
+    }
+}
+
+function paginaSiguiente() {
+    const totalPaginas = Math.ceil(array_de_primos.length / primosPorPagina);
+    if (paginaActual < totalPaginas) {
+        paginaActual++;
+        mostrarPrimosPagina();
+        window.scrollTo({ top: lista.offsetTop - 100, behavior: 'smooth' });
+    }
+}
+
 function probar_si_es_primo(nux) {
     if (nux > 5 && nux % 5 === 0) return false;
     
     for (let e = 0; e < array_de_primos.length; e++) {
-        if (nux % array_de_primos[e] === 0 && nux !== array_de_primos[e]) {
+        const primo = array_de_primos[e];
+        if (primo * primo > nux) break;
+        if (nux % primo === 0) {
             return false;
         }
     }
@@ -150,3 +228,6 @@ document.querySelectorAll('input[type="number"]').forEach(input => {
         }
     });
 });
+
+window.paginaAnterior = paginaAnterior;
+window.paginaSiguiente = paginaSiguiente;
