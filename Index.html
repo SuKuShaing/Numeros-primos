@@ -1,25 +1,113 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Encontrar Números Primos</title>
+    <title>Verificador y Generador de Números Primos | Calculadora Online</title>
+    <meta name="description" content="Calculadora online para verificar si un número es primo y generar listas de todos los primos hasta un límite. Encuentra divisores primos y todos los divisores de cualquier número.">
+    <meta name="keywords" content="números primos, verificar primo, generador de primos, divisores, calculadora de primos, lista de primos">
+    <meta name="author" content="Números Primos">
+    <meta name="robots" content="index, follow">
+
+    <meta property="og:title" content="Verificador y Generador de Números Primos">
+    <meta property="og:description" content="Herramienta online para verificar si un número es primo y generar listas de primos. Descubre todos los divisores de cualquier número.">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_LA">
+    <meta property="og:url" content="https://numerosprimos.com">
+    <meta property="og:image" content="https://numerosprimos.com/og-image.png">
+    <meta property="og:site_name" content="Números Primos">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Verificador y Generador de Números Primos">
+    <meta name="twitter:description" content="Herramienta online para verificar si un número es primo y generar listas de primos.">
+    <meta name="twitter:image" content="https://numerosprimos.com/og-image.png">
+
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Verificador de Números Primos",
+        "description": "Herramienta online para verificar si un número es primo y generar listas de primos hasta un límite especificado.",
+        "url": "https://numerosprimos.com",
+        "applicationCategory": "UtilityApplication",
+        "operatingSystem": "Web Browser",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+        },
+        "browserRequirements": "Requires JavaScript. Works on all modern browsers.",
+        "featureList": [
+            "Verificar si un número es primo",
+            "Mostrar divisores primos de un número",
+            "Mostrar todos los divisores de un número",
+            "Generar lista de primos hasta un límite",
+            "Contador de primos encontrados"
+        ]
+    }
+    </script>
 </head>
 <body>
-    <h1>Números Primos</h1>
-    <p>
-        <p>Revise sí el número ingresado es primo</p>
-        <input type="number" id="num_ingreso"/>
-        <input type="button" value="Push me" id="boton_revisar">
-    </p>
-    <p id="primitos"></p>
-    <p>
-        <p>Ingrese un número natural máximo</p>
-        <input type="number" id="max_num"/>
-        <input type="button" value="Push me" id="boton_a_darle">
-    </p>
-    <p id="lista_de_primos"></p>
-    <script src="primos.js"></script>
+    <div class="decorative-number left">P</div>
+    <div class="decorative-number right">Q</div>
+
+    <div class="container">
+        <header>
+            <h1>Números Primos</h1>
+            <p class="subtitle">
+                <span class="prime-symbol" aria-hidden="true">∿</span>
+                Explorando la belleza de los números primos
+                <span class="prime-symbol" aria-hidden="true">∿</span>
+            </p>
+        </header>
+
+        <main>
+            <section class="card" style="animation: fadeInUp 0.6s ease-out 0.2s backwards;">
+                <h2 class="card-title">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.3-4.3"></path>
+                    </svg>
+                    Verificar si un número es primo
+                </h2>
+                <div class="input-group">
+                    <input type="number" id="num_ingreso" placeholder="Ingrese un número natural" min="0" aria-label="Número a verificar">
+                    <button type="button" id="boton_revisar">Verificar</button>
+                </div>
+                <div class="result" id="primitos" role="status" aria-live="polite">
+                    <span class="result-info">Ingrese un número y presione verificar</span>
+                </div>
+            </section>
+
+            <section class="card" style="animation: fadeInUp 0.6s ease-out 0.4s backwards;">
+                <h2 class="card-title">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 3v18h18"></path>
+                        <path d="m19 9-5 5-4-4-3 3"></path>
+                    </svg>
+                    Generar lista de primos
+                </h2>
+                <div class="input-group">
+                    <input type="number" id="max_num" placeholder="Número máximo" min="0" aria-label="Límite máximo para generar primos">
+                    <button type="button" id="boton_a_darle">Generar</button>
+                </div>
+                <div id="lista_de_primos"></div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Matemáticas · Belleza · Precisión</p>
+            <p class="dedication">página para mi hermanita Javiera Sanhueza</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
 </body>
 </html>
