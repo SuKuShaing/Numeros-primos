@@ -81,13 +81,34 @@ h1 {
     font-weight: 400;
 }
 
+.subtitle-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+}
+
+.subtitle-text {
+    text-align: center;
+    text-wrap: pretty;
+}
+
 .prime-symbol {
     display: inline-block;
     font-size: 1.2rem;
-    margin: 0 0.4rem;
     color: var(--accent-gold);
     opacity: 0.6;
     animation: pulse 2s ease-in-out infinite;
+    flex-shrink: 0;
+}
+
+.prime-symbol.left {
+    margin-right: 0.3rem;
+}
+
+.prime-symbol.right {
+    margin-left: 0.3rem;
 }
 
 @keyframes pulse {
@@ -526,6 +547,32 @@ footer .dedication {
 
     .decorative-number {
         font-size: 8rem;
+    }
+
+    .subtitle-wrap {
+        flex-direction: column;
+        gap: 0.5rem;
+        align-items: center;
+    }
+
+    .prime-symbol.left,
+    .prime-symbol.right {
+        margin: 0;
+        order: unset;
+    }
+
+    .subtitle-text {
+        order: unset;
+    }
+}
+
+@media (max-width: 435px) {
+    .subtitle-wrap {
+        gap: 0.8rem;
+    }
+
+    .subtitle-text {
+        font-size: 1rem;
     }
 }
 

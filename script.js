@@ -56,11 +56,7 @@ function comprobarSiEsPrimo() {
         }
         todosDivisores.sort((a, b) => a - b);
 
-        for (let i = 0; i < lista_definida.length && lista_definida[i] * lista_definida[i] <= num; i++) {
-            if (num % lista_definida[i] === 0) {
-                divisoresPrimos.push(lista_definida[i]);
-            }
-        }
+        divisoresPrimos = todosDivisores.filter(d => d !== 1 && d !== num && esPrimoSimple(d));
 
         if (divisoresPrimos.length === 0) {
             resultado.innerHTML = `<strong>${num}</strong> es <strong>primo ✓</strong>`;
@@ -86,6 +82,16 @@ function comprobarSiEsPrimo() {
         input.value = '';
         input.focus();
     }
+}
+
+function esPrimoSimple(n) {
+    if (n < 2) return false;
+    if (n === 2) return true;
+    if (n % 2 === 0) return false;
+    for (let i = 3; i * i <= n; i += 2) {
+        if (n % i === 0) return false;
+    }
+    return true;
 }
 
 function generarPrimosSieve(limite) {
